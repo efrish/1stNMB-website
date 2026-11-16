@@ -23,8 +23,96 @@ publicDir = "artifacts/fnmb-website/dist/public"
 serve = "static"
 
 [[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+from = "/about"
+to = "/about/index.html"
+
+[[services.production.rewrites]]
+from = "/services"
+to = "/services/index.html"
+
+[[services.production.rewrites]]
+from = "/blog"
+to = "/blog/index.html"
+
+[[services.production.rewrites]]
+from = "/blog/navigating-interest-rates-2025"
+to = "/blog/navigating-interest-rates-2025/index.html"
+
+[[services.production.rewrites]]
+from = "/contact"
+to = "/contact/index.html"
+
+[[services.production.rewrites]]
+from = "/privacy-policy"
+to = "/privacy-policy/index.html"
+
+[[services.production.rewrites]]
+from = "/terms-of-use"
+to = "/terms-of-use/index.html"
+
+[[services.production.rewrites]]
+from = "/accessibility"
+to = "/accessibility/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-loans"
+to = "/hard-money-loans/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-loans/california-bridge-loans"
+to = "/hard-money-loans/california-bridge-loans/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-loans/fix-and-flip-financing"
+to = "/hard-money-loans/fix-and-flip-financing/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-loans/second-position-subordinate-liens"
+to = "/hard-money-loans/second-position-subordinate-liens/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-loans/commercial-hard-money-loans"
+to = "/hard-money-loans/commercial-hard-money-loans/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-loans/construction-rehabilitation-draws"
+to = "/hard-money-loans/construction-rehabilitation-draws/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-loans/purchase-loans"
+to = "/hard-money-loans/purchase-loans/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-loans/refinance-loans"
+to = "/hard-money-loans/refinance-loans/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-loans/hard-money-vs-dscr"
+to = "/hard-money-loans/hard-money-vs-dscr/index.html"
+
+[[services.production.rewrites]]
+from = "/long-term-application"
+to = "/long-term-application/index.html"
+
+[[services.production.rewrites]]
+from = "/short-term-application"
+to = "/short-term-application/index.html"
+
+[[services.production.rewrites]]
+from = "/hard-money-inquiry"
+to = "/hard-money-inquiry/index.html"
+
+[[services.production.rewrites]]
+from = "/admin"
+to = "/admin/index.html"
+
+[[services.production.rewrites]]
+from = "/privacy"
+to = "/privacy-policy/index.html"
+
+[[services.production.rewrites]]
+from = "/terms"
+to = "/terms-of-use/index.html"
 
 [services.env]
 PORT = "24068"

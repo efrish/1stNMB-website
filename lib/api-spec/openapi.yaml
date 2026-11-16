@@ -12,7 +12,181 @@ tags:
     description: Health operations
   - name: applications
     description: Mortgage application submissions
+  - name: contact-inquiries
+    description: Development-only public contact inquiries
 paths:
+  /contact-inquiries:
+    post:
+      operationId: submitContactInquiry
+      tags: [contact-inquiries]
+      summary: Submit a public contact inquiry
+      description: Saves a contact inquiry before independently attempting team, visitor, and CRM delivery.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          description: Stable caller-generated key for one logical submission. Reusing it with a different payload is rejected.
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 200
+            pattern: "^[A-Za-z0-9._:-]+$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactInquiry"
+      responses:
+        "201":
+          description: Inquiry saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactInquiryResponse"
+        "200":
+          description: Previously saved inquiry returned for an idempotent retry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactInquiryResponse"
+        "400":
+          description: Invalid inquiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: JSON payload exceeds the 16 KiB contact inquiry limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Idempotency key was already used for a different inquiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Unable to save inquiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /dscr-inquiries:
+    post:
+      operationId: submitDscrInquiry
+      tags: [applications]
+      summary: Submit a non-owner-occupied rental loan inquiry
+      description: New submissions require lending-inquiry.v1 consentVersion, true contactConsent and nonOwnerOccupiedConfirmation, explicit non-owner-occupied occupancy, and an explicit boolean marketingConsent (false is valid). Exact historical-key replays return the existing receipt without delivery.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 200 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DscrInquiry"
+      responses:
+        "201":
+          description: Inquiry saved; downstream delivery is independently tracked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HardMoneyInquiryResponse"
+        "200":
+          description: Previously saved inquiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HardMoneyInquiryResponse"
+        "400":
+          description: Invalid inquiry
+        "409":
+          description: Idempotency conflict
+        "428":
+          description: Missing or unrecognized consent evidence; refresh and review without clearing form data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Rate limited
+  /hard-money-inquiries:
+    post:
+      operationId: submitHardMoneyInquiry
+      tags: [applications]
+      summary: Submit a business-purpose hard-money inquiry
+      description: New submissions require lending-inquiry.v1 consentVersion, true contactConsent and nonOwnerOccupiedConfirmation, explicit non-owner-occupied occupancy, and an explicit boolean marketingConsent (false is valid). The body schema preserves historical replay compatibility; the server enforces these new-inquiry requirements after exact-key replay lookup.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          description: Stable caller-generated key for one logical submission. Reusing it with a different payload is rejected.
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 200
+            pattern: "^[A-Za-z0-9._:-]+$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HardMoneyInquiry"
+      responses:
+        "201":
+          description: Inquiry saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HardMoneyInquiryResponse"
+        "200":
+          description: Previously saved inquiry returned for an idempotent retry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HardMoneyInquiryResponse"
+        "409":
+          description: Idempotency key was already used for a different inquiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "428":
+          description: Missing or unrecognized consent evidence; refresh and review without clearing form data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Invalid inquiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unable to save inquiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /healthz:
     get:
       operationId: healthCheck
@@ -31,7 +205,17 @@ paths:
       operationId: submitApplication
       tags: [applications]
       summary: Submit a mortgage application
-      description: Saves application to database and sends email notification
+      description: Saves application to the database and starts independent notification and CRM delivery
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          description: Persistent key for one logical submission. Replays do not create another lead or send another notification.
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 200
+            pattern: "^[A-Za-z0-9._:-]+$"
       requestBody:
         required: true
         content:
@@ -39,12 +223,24 @@ paths:
             schema:
               $ref: "#/components/schemas/ApplicationSubmission"
       responses:
+        "200":
+          description: Previously saved application returned without repeating delivery
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationResponse"
         "201":
           description: Application submitted successfully
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApplicationResponse"
+        "409":
+          description: Idempotency key already belongs to different submission details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "400":
           description: Invalid request
           content:
@@ -57,8 +253,330 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /admin/contact-inquiries:
+    get:
+      operationId: listAdminContactInquiries
+      tags: [contact-inquiries]
+      summary: List safe contact inquiry delivery projections
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 50
+        - in: query
+          name: cursor
+          required: false
+          description: Opaque timestamp cursor returned by the previous page.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Safe read-only contact inquiry projection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactInquiryAdminList"
+        "400":
+          description: Invalid pagination
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Admin access is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unable to read inquiries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
+    ContactInquiryAttribution:
+      type: object
+      additionalProperties: false
+      properties:
+        landingPath:
+          type: string
+          maxLength: 500
+        referrer:
+          type: string
+          maxLength: 500
+        utm_source:
+          type: string
+          maxLength: 200
+        utm_medium:
+          type: string
+          maxLength: 200
+        utm_campaign:
+          type: string
+          maxLength: 200
+        utm_term:
+          type: string
+          maxLength: 200
+        utm_content:
+          type: string
+          maxLength: 200
+    ContactInquiry:
+      type: object
+      additionalProperties: false
+      required: [name, email, topic, message, preferredContactMethod, consent]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 30
+        topic:
+          type: string
+          enum: [general, financing, existing-inquiry, privacy, accessibility]
+        message:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        preferredContactMethod:
+          type: string
+          enum: [email, phone]
+        consent:
+          type: boolean
+          enum: [true]
+        website:
+          type: string
+          maxLength: 200
+          description: Honeypot, leave empty
+        attribution:
+          $ref: "#/components/schemas/ContactInquiryAttribution"
+    ContactInquiryResponse:
+      type: object
+      properties:
+        reference:
+          type: string
+          description: Opaque, non-sequential inquiry reference
+        message:
+          type: string
+        replayed:
+          type: boolean
+      required: [reference, message]
+    ContactInquiryAdminItem:
+      type: object
+      properties:
+        reference:
+          type: string
+        topic:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        borrowerEmailStatus:
+          type: string
+        borrowerEmailAttempts:
+          type: integer
+        notificationEmailStatus:
+          type: string
+        notificationEmailAttempts:
+          type: integer
+        crmStatus:
+          type: string
+        crmAttempts:
+          type: integer
+        crmError:
+          type: string
+          nullable: true
+      required:
+        - reference
+        - topic
+        - createdAt
+        - borrowerEmailStatus
+        - borrowerEmailAttempts
+        - notificationEmailStatus
+        - notificationEmailAttempts
+        - crmStatus
+        - crmAttempts
+        - crmError
+    ContactInquiryAdminList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContactInquiryAdminItem"
+        nextCursor:
+          type: string
+      required: [items]
+    DscrInquiry:
+      type: object
+      required: [firstName, lastName, email, phone, propertyAddress, propertyType, estimatedValue, amountRequested, existingMortgagesLiens, purpose, monthlyRentalIncome, unitCount, occupancy, nonOwnerOccupiedConfirmation, contactConsent, consentVersion]
+      properties:
+        firstName: { type: string, minLength: 1, maxLength: 100 }
+        lastName: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email, maxLength: 254 }
+        phone: { type: string, minLength: 10, maxLength: 30 }
+        propertyAddress: { type: string, minLength: 1, maxLength: 300 }
+        propertyType: { type: string, minLength: 1, maxLength: 120 }
+        estimatedValue: { type: number, exclusiveMinimum: 0, maximum: 1000000000 }
+        amountRequested: { type: number, exclusiveMinimum: 0, maximum: 1000000000 }
+        existingMortgagesLiens: { type: number, minimum: 0, maximum: 1000000000 }
+        purpose: { type: string, enum: [Purchase, Refinance] }
+        monthlyRentalIncome: { type: number, minimum: 0, maximum: 1000000000 }
+        unitCount: { type: integer, minimum: 1, maximum: 10000 }
+        rentalIncomeBasis: { type: string, enum: [current-lease, estimated-market-rent] }
+        closingTimeline: { type: string, maxLength: 120 }
+        notes: { type: string, maxLength: 3000 }
+        occupancy: { type: string, enum: [non-owner-occupied] }
+        nonOwnerOccupiedConfirmation: { type: boolean }
+        contactConsent: { type: boolean }
+        marketingConsent: { type: boolean }
+        consentVersion: { type: string, enum: [lending-inquiry.v1] }
+        website: { type: string, maxLength: 200 }
+        attribution:
+          $ref: "#/components/schemas/ContactInquiryAttribution"
+    HardMoneyInquiry:
+      type: object
+      required: [firstName, lastName, email, phone, propertyAddress, propertyType, estimatedValue, amountRequested, existingMortgagesLiens, purpose, businessUse, closingTimeline, nonOwnerOccupiedConfirmation, contactConsent]
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          minLength: 10
+          maxLength: 30
+        propertyAddress:
+          type: string
+          minLength: 1
+          maxLength: 300
+        propertyType:
+          type: string
+          minLength: 1
+          maxLength: 120
+        estimatedValue:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1000000000
+        amountRequested:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1000000000
+        existingMortgagesLiens:
+          type: number
+          minimum: 0
+          maximum: 1000000000
+        purpose:
+          type: string
+          enum: [Purchase, Refinance]
+        businessUse:
+          type: string
+          minLength: 1
+          maxLength: 300
+        loanOffer:
+          type: string
+          enum: [hard-money, construction, fix-and-flip]
+        marketingConsent:
+          type: boolean
+        consentVersion:
+          type: string
+          enum: [lending-inquiry.v1]
+        closingTimeline:
+          type: string
+          minLength: 1
+          maxLength: 120
+        # Kept as an input alias for older clients. New callers should use
+        # closingTimeline; the server maps both into the same stored field.
+        timeline:
+          type: string
+          maxLength: 120
+          deprecated: true
+        occupancy:
+          type: string
+          enum: [non-owner-occupied]
+          default: non-owner-occupied
+        nonOwnerOccupiedConfirmation:
+          type: boolean
+          enum: [true]
+          description: Confirms the subject property is business-purpose and non-owner-occupied.
+        additionalCollateral:
+          type: string
+          maxLength: 1000
+          description: Optional additional collateral; its occupancy is captured separately.
+        additionalCollateralOccupancy:
+          type: string
+          enum: [owner-occupied, non-owner-occupied]
+          description: Occupancy applies only to the optional additional collateral, never the subject property.
+        notes:
+          type: string
+          maxLength: 3000
+        contactConsent:
+          type: boolean
+          enum: [true]
+        website:
+          type: string
+          maxLength: 200
+          description: Honeypot, leave empty
+        attribution:
+          type: object
+          additionalProperties: false
+          properties:
+            landingPath:
+              type: string
+              maxLength: 500
+            referrer:
+              type: string
+              maxLength: 500
+            utm_source:
+              type: string
+              maxLength: 200
+            utm_medium:
+              type: string
+              maxLength: 200
+            utm_campaign:
+              type: string
+              maxLength: 200
+            utm_term:
+              type: string
+              maxLength: 200
+            utm_content:
+              type: string
+              maxLength: 200
+    HardMoneyInquiryResponse:
+      type: object
+      properties:
+        reference:
+          type: string
+          description: Opaque, non-sequential inquiry reference
+        message:
+          type: string
+        replayed:
+          type: boolean
+      required: [reference, message]
     HealthStatus:
       type: object
       properties:
@@ -95,10 +613,17 @@ components:
       properties:
         id:
           type: integer
+        reference:
+          type: string
+          minLength: 1
+          description: Stable non-sensitive receipt reference, identical on replay.
+        replayed:
+          type: boolean
         message:
           type: string
       required:
         - id
+        - reference
         - message
     ErrorResponse:
       type: object

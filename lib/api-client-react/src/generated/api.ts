@@ -19,8 +19,15 @@ import type {
 import type {
   ApplicationResponse,
   ApplicationSubmission,
+  ContactInquiry,
+  ContactInquiryAdminList,
+  ContactInquiryResponse,
+  DscrInquiry,
   ErrorResponse,
+  HardMoneyInquiry,
+  HardMoneyInquiryResponse,
   HealthStatus,
+  ListAdminContactInquiriesParams,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -31,6 +38,267 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+/**
+ * Saves a contact inquiry before independently attempting team, visitor, and CRM delivery.
+ * @summary Submit a public contact inquiry
+ */
+export const getSubmitContactInquiryUrl = () => {
+  return `/api/contact-inquiries`;
+};
+
+export const submitContactInquiry = async (
+  contactInquiry: ContactInquiry,
+  options?: RequestInit,
+): Promise<ContactInquiryResponse> => {
+  return customFetch<ContactInquiryResponse>(getSubmitContactInquiryUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(contactInquiry),
+  });
+};
+
+export const getSubmitContactInquiryMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitContactInquiry>>,
+    TError,
+    { data: BodyType<ContactInquiry> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitContactInquiry>>,
+  TError,
+  { data: BodyType<ContactInquiry> },
+  TContext
+> => {
+  const mutationKey = ["submitContactInquiry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitContactInquiry>>,
+    { data: BodyType<ContactInquiry> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return submitContactInquiry(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitContactInquiryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitContactInquiry>>
+>;
+export type SubmitContactInquiryMutationBody = BodyType<ContactInquiry>;
+export type SubmitContactInquiryMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Submit a public contact inquiry
+ */
+export const useSubmitContactInquiry = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitContactInquiry>>,
+    TError,
+    { data: BodyType<ContactInquiry> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitContactInquiry>>,
+  TError,
+  { data: BodyType<ContactInquiry> },
+  TContext
+> => {
+  return useMutation(getSubmitContactInquiryMutationOptions(options));
+};
+
+/**
+ * New submissions require lending-inquiry.v1 consentVersion, true contactConsent and nonOwnerOccupiedConfirmation, explicit non-owner-occupied occupancy, and an explicit boolean marketingConsent (false is valid). Exact historical-key replays return the existing receipt without delivery.
+ * @summary Submit a non-owner-occupied rental loan inquiry
+ */
+export const getSubmitDscrInquiryUrl = () => {
+  return `/api/dscr-inquiries`;
+};
+
+export const submitDscrInquiry = async (
+  dscrInquiry: DscrInquiry,
+  options?: RequestInit,
+): Promise<HardMoneyInquiryResponse> => {
+  return customFetch<HardMoneyInquiryResponse>(getSubmitDscrInquiryUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(dscrInquiry),
+  });
+};
+
+export const getSubmitDscrInquiryMutationOptions = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitDscrInquiry>>,
+    TError,
+    { data: BodyType<DscrInquiry> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitDscrInquiry>>,
+  TError,
+  { data: BodyType<DscrInquiry> },
+  TContext
+> => {
+  const mutationKey = ["submitDscrInquiry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitDscrInquiry>>,
+    { data: BodyType<DscrInquiry> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return submitDscrInquiry(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitDscrInquiryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitDscrInquiry>>
+>;
+export type SubmitDscrInquiryMutationBody = BodyType<DscrInquiry>;
+export type SubmitDscrInquiryMutationError = ErrorType<void | ErrorResponse>;
+
+/**
+ * @summary Submit a non-owner-occupied rental loan inquiry
+ */
+export const useSubmitDscrInquiry = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitDscrInquiry>>,
+    TError,
+    { data: BodyType<DscrInquiry> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitDscrInquiry>>,
+  TError,
+  { data: BodyType<DscrInquiry> },
+  TContext
+> => {
+  return useMutation(getSubmitDscrInquiryMutationOptions(options));
+};
+
+/**
+ * New submissions require lending-inquiry.v1 consentVersion, true contactConsent and nonOwnerOccupiedConfirmation, explicit non-owner-occupied occupancy, and an explicit boolean marketingConsent (false is valid). The body schema preserves historical replay compatibility; the server enforces these new-inquiry requirements after exact-key replay lookup.
+ * @summary Submit a business-purpose hard-money inquiry
+ */
+export const getSubmitHardMoneyInquiryUrl = () => {
+  return `/api/hard-money-inquiries`;
+};
+
+export const submitHardMoneyInquiry = async (
+  hardMoneyInquiry: HardMoneyInquiry,
+  options?: RequestInit,
+): Promise<HardMoneyInquiryResponse> => {
+  return customFetch<HardMoneyInquiryResponse>(getSubmitHardMoneyInquiryUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(hardMoneyInquiry),
+  });
+};
+
+export const getSubmitHardMoneyInquiryMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitHardMoneyInquiry>>,
+    TError,
+    { data: BodyType<HardMoneyInquiry> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitHardMoneyInquiry>>,
+  TError,
+  { data: BodyType<HardMoneyInquiry> },
+  TContext
+> => {
+  const mutationKey = ["submitHardMoneyInquiry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitHardMoneyInquiry>>,
+    { data: BodyType<HardMoneyInquiry> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return submitHardMoneyInquiry(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitHardMoneyInquiryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitHardMoneyInquiry>>
+>;
+export type SubmitHardMoneyInquiryMutationBody = BodyType<HardMoneyInquiry>;
+export type SubmitHardMoneyInquiryMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Submit a business-purpose hard-money inquiry
+ */
+export const useSubmitHardMoneyInquiry = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitHardMoneyInquiry>>,
+    TError,
+    { data: BodyType<HardMoneyInquiry> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitHardMoneyInquiry>>,
+  TError,
+  { data: BodyType<HardMoneyInquiry> },
+  TContext
+> => {
+  return useMutation(getSubmitHardMoneyInquiryMutationOptions(options));
+};
 
 /**
  * Returns server health status
@@ -109,7 +377,7 @@ export function useHealthCheck<
 }
 
 /**
- * Saves application to database and sends email notification
+ * Saves application to the database and starts independent notification and CRM delivery
  * @summary Submit a mortgage application
  */
 export const getSubmitApplicationUrl = () => {
@@ -194,3 +462,109 @@ export const useSubmitApplication = <
 > => {
   return useMutation(getSubmitApplicationMutationOptions(options));
 };
+
+/**
+ * @summary List safe contact inquiry delivery projections
+ */
+export const getListAdminContactInquiriesUrl = (
+  params?: ListAdminContactInquiriesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/contact-inquiries?${stringifiedParams}`
+    : `/api/admin/contact-inquiries`;
+};
+
+export const listAdminContactInquiries = async (
+  params?: ListAdminContactInquiriesParams,
+  options?: RequestInit,
+): Promise<ContactInquiryAdminList> => {
+  return customFetch<ContactInquiryAdminList>(
+    getListAdminContactInquiriesUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListAdminContactInquiriesQueryKey = (
+  params?: ListAdminContactInquiriesParams,
+) => {
+  return [`/api/admin/contact-inquiries`, ...(params ? [params] : [])] as const;
+};
+
+export const getListAdminContactInquiriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAdminContactInquiries>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: ListAdminContactInquiriesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listAdminContactInquiries>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListAdminContactInquiriesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listAdminContactInquiries>>
+  > = ({ signal }) =>
+    listAdminContactInquiries(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAdminContactInquiries>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListAdminContactInquiriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAdminContactInquiries>>
+>;
+export type ListAdminContactInquiriesQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary List safe contact inquiry delivery projections
+ */
+
+export function useListAdminContactInquiries<
+  TData = Awaited<ReturnType<typeof listAdminContactInquiries>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: ListAdminContactInquiriesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listAdminContactInquiries>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListAdminContactInquiriesQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}

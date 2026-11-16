@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { ArrowRight, Home, Building, Banknote, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { HARD_MONEY_GUIDES } from "@/content/hardMoneyGuides";
 
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
@@ -14,33 +15,46 @@ export default function Services() {
       icon: Home,
       title: "Long Term Mortgages",
       subtitle: "For primary residences and traditional purchases",
-      desc: "Secure your future with stable, predictable payments. We offer Conventional, FHA, VA, and USDA loans with competitive rates and terms up to 30 years.",
-      features: ["Fixed and Adjustable Rates", "First-time buyer programs", "Jumbo loans available"],
-      link: "/long-term-application"
+      desc: "Explore Conventional, FHA, VA, and USDA programs with fixed or adjustable structures for primary residences, subject to eligibility, underwriting, and lender availability.",
+      features: ["Fixed and Adjustable Rates", "First-time buyer programs", "Jumbo loans may be available"],
+      link: "/long-term-application",
+      guides: undefined
     },
     {
       icon: Banknote,
       title: "Short Term / Bridge Loans",
-      subtitle: "Fast capital for time-sensitive deals",
-      desc: "When opportunity strikes, you need capital fast. Our bridge loans provide 6-24 month financing for fix-and-flips or auction purchases.",
-      features: ["Close in as little as 10 days", "Interest-only payments", "Flexible underwriting"],
-      link: "/short-term-application"
+      subtitle: "Flexible capital for property strategies",
+      desc: "Bridge financing may support fix-and-flips, renovations, or auction purchases, with structure and terms determined by the property, program, and underwriting.",
+      features: ["Short-term structures", "Interest-only options may be available", "Flexible underwriting"],
+      link: "/short-term-application",
+      guides: undefined
     },
     {
       icon: Landmark,
       title: "Refinancing",
       subtitle: "Optimize your existing debt",
-      desc: "Lower your interest rate, shorten your loan term, or tap into your home's equity to consolidate debt or fund major renovations.",
-      features: ["Rate-and-term refinance", "Cash-out refinance", "Streamline options"],
-      link: "/contact"
+      desc: "Review whether refinancing could change your loan term, payment structure, or access to home equity. Approval, savings, and future availability are not guaranteed. Payments may change, and closing costs, insurance, taxes, and other charges vary.",
+      features: ["Rate-and-term options", "Cash-out options", "Streamline options may be available"],
+      link: "/contact",
+      guides: undefined
     },
     {
       icon: Building,
       title: "Investment Property Loans",
-      subtitle: "Grow your real estate portfolio",
-      desc: "Specialized financing for real estate investors. We evaluate the property's cash flow (DSCR) rather than just your personal income.",
-      features: ["DSCR Loans", "Portfolio financing", "Multi-family properties"],
-      link: "/contact"
+      subtitle: "For real-estate portfolio planning",
+      desc: "Real-estate financing options for investors may consider property cash flow, including DSCR, along with applicable lender and program requirements.",
+      features: ["DSCR rental purchase and refinance review", "Portfolio financing may be available", "Multi-family properties may qualify"],
+      link: "/dscr-loans",
+      guides: undefined
+    },
+    {
+      icon: Banknote,
+      title: "Hard Money Loans",
+      subtitle: "Business-purpose asset-based capital",
+      desc: "Specialized short-term bridge financing secured by real estate that may suit investors seeking flexible, asset-based structures and business-purpose underwriting.",
+      features: ["Asset-based underwriting", "For purchases and renovations", "Business purpose only"],
+      link: "/hard-money-loans",
+      guides: HARD_MONEY_GUIDES
     }
   ];
 
@@ -58,13 +72,19 @@ export default function Services() {
             initial="hidden" animate="visible" variants={fadeIn} transition={{ delay: 0.1 }}
             className="text-xl text-primary-foreground/80 max-w-2xl mx-auto"
           >
-            Comprehensive financing solutions designed for your specific needs, backed by reliable execution.
+            Mortgage and real-estate financing options for California borrowers, shaped around your goals and subject to eligibility and underwriting.
           </motion.p>
+          <p className="text-sm text-primary-foreground/70 max-w-2xl mx-auto mt-4">
+            Rates, terms, program availability, and approval are not guaranteed. Each request is subject to underwriting, lender requirements, and applicable licensing rules.
+          </p>
         </div>
       </section>
 
       <section className="py-20">
         <div className="container mx-auto px-4 max-w-6xl">
+          <p className="text-sm text-muted-foreground max-w-3xl mx-auto mb-10 text-center">
+            1stNMB is a California mortgage and real-estate financing broker. Investment-property financing outside California may be available through eligible lending partners, subject to property and lender state licensing, underwriting, and program requirements.
+          </p>
           <div className="grid md:grid-cols-2 gap-8">
             {services.map((service, i) => (
               <motion.div 
@@ -88,6 +108,25 @@ export default function Services() {
                     </li>
                   ))}
                 </ul>
+
+                {service.guides && (
+                  <div className="mb-8 border-t border-border pt-5">
+                    <p className="mb-3 text-sm font-semibold text-primary">
+                      Explore hard-money guides
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {service.guides.map((guide) => (
+                        <Link
+                          key={guide.slug}
+                          href={`/hard-money-loans/${guide.slug}`}
+                          className="text-sm text-muted-foreground underline decoration-accent underline-offset-2 hover:text-primary"
+                        >
+                          {guide.h1}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <Link href={service.link}>
                   <Button variant="outline" className="w-full justify-between group hover:bg-primary hover:text-white transition-colors">

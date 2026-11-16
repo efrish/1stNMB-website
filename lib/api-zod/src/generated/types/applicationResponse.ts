@@ -8,5 +8,11 @@
 
 export interface ApplicationResponse {
   id: number;
+  /**
+   * Stable non-sensitive receipt reference, identical on replay.
+   * @minLength 1
+   */
+  reference: string;
+  replayed?: boolean;
   message: string;
 }

@@ -7,20 +7,19 @@ const POSTS = {
   "navigating-interest-rates-2025": {
     title: "Navigating Interest Rates in 2025: What Buyers Need to Know",
     date: "October 12, 2024",
-    author: "James Wilson, Chief Economist",
+    author: "1stNMB Editorial Team",
     image: "/images/blog-2.png",
     content: `
-      <p>As we move into 2025, the real estate market is adjusting to a new normal. The historic lows of 2020 and 2021 are firmly behind us, but the volatility of the past two years is beginning to stabilize.</p>
-      <h3>The Fed's Position</h3>
-      <p>The Federal Reserve has indicated a more measured approach to monetary policy. While inflation is cooling, core metrics remain sticky, meaning significant rate cuts are unlikely in the immediate term. However, the aggressive hiking cycle has concluded.</p>
-      <h3>What This Means for Buyers</h3>
-      <p>For prospective buyers, this stabilization brings predictability. You can now plan your purchase with a reasonable expectation that rates won't suddenly spike before closing.</p>
+      <p>This dated educational article from the 1stNMB editorial team provides general information for borrowers considering a home purchase. Interest rates, loan programs, terms, and qualification requirements vary based on the applicant, property, lender, and market conditions.</p>
+      <h3>Factors to Review</h3>
+      <p>Borrowers may review credit history, debt-to-income ratio, available funds for a down payment and closing costs, property type, and intended use. A conversation with a mortgage and real-estate financing broker can help identify documentation and program questions.</p>
       <ul>
         <li><strong>Focus on what you can control:</strong> Your credit score, debt-to-income ratio, and down payment.</li>
-        <li><strong>Date the rate, marry the house:</strong> If you find the right property, secure it. You can always refinance if rates drop significantly.</li>
-        <li><strong>Explore buy-downs:</strong> Seller concessions used for permanent or temporary rate buy-downs are becoming increasingly common and effective.</li>
+        <li><strong>Consider your longer-term plans:</strong> A refinance may be an option if you meet applicable requirements, but approval, savings, costs, and future availability are not guaranteed.</li>
+        <li><strong>Review financing structures:</strong> Seller contributions or rate buy-downs may be available in some transactions, subject to the contract, lender, and program requirements.</li>
       </ul>
-      <p>At First Nationwide Mortgage Bank, we are actively helping clients structure their financing to mitigate current rates while positioning them for future refinancing opportunities.</p>
+      <p>1stNMB is a California mortgage and real-estate financing broker. Financing options and terms are subject to eligibility, underwriting, lender requirements, and program availability. For investment properties outside California, financing may be available through eligible lending partners, subject to property and lender state licensing, underwriting, and program requirements.</p>
+      <p><strong>General information disclaimer:</strong> This article is dated October 12, 2024 and is not financial, tax, or legal advice, a rate quote, an approval, or a commitment to lend. Information and program availability may change.</p>
     `
   }
 };
@@ -81,10 +80,13 @@ export default function BlogPost() {
 
           <div className="bg-muted/30 border border-border p-8 rounded-xl mt-12 text-center">
             <h3 className="font-serif text-2xl font-bold text-primary mb-4">Ready to discuss your options?</h3>
-            <p className="text-muted-foreground mb-6">Our loan officers are standing by to help you navigate the current market.</p>
+            <p className="text-muted-foreground mb-6">A 1stNMB advisor can help you review mortgage and real-estate financing options for your situation.</p>
             <Link href="/contact">
               <Button size="lg">Contact an Advisor</Button>
             </Link>
+            <p className="text-xs text-muted-foreground/80 max-w-xl mx-auto mt-4">
+              Rates, terms, availability, and eligibility are subject to underwriting and lender requirements. Contacting us does not guarantee approval or create a financing commitment.
+            </p>
           </div>
         </motion.div>
       </div>

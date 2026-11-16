@@ -55,7 +55,10 @@ export function MortgageCalculator() {
           </div>
           <div>
             <CardTitle className="font-serif text-2xl text-primary">Mortgage Calculator</CardTitle>
-            <CardDescription>Estimate your monthly payments and see the breakdown</CardDescription>
+            <CardDescription>Illustrative only: estimate your payment based on your inputs</CardDescription>
+            <p className="text-xs text-muted-foreground max-w-2xl mt-2">
+              For general information only: this calculator is not a quote, APR disclosure, approval, or commitment. The sample rate is not a current offered rate. Taxes, insurance, fees, HOA dues, and other costs vary and may be omitted. Loan terms, eligibility, underwriting, and lender availability are determined separately.
+            </p>
           </div>
         </div>
       </CardHeader>
@@ -105,7 +108,7 @@ export function MortgageCalculator() {
               </div>
 
               <div className="space-y-3">
-                <Label className="text-sm font-semibold text-muted-foreground">Interest Rate</Label>
+                <Label className="text-sm font-semibold text-muted-foreground">Sample Interest Rate</Label>
                 <div className="relative">
                   <Input 
                     type="number" 

@@ -5,6 +5,341 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface ContactInquiryAttribution {
+  /** @maxLength 500 */
+  landingPath?: string;
+  /** @maxLength 500 */
+  referrer?: string;
+  /** @maxLength 200 */
+  utm_source?: string;
+  /** @maxLength 200 */
+  utm_medium?: string;
+  /** @maxLength 200 */
+  utm_campaign?: string;
+  /** @maxLength 200 */
+  utm_term?: string;
+  /** @maxLength 200 */
+  utm_content?: string;
+}
+
+export type ContactInquiryTopic =
+  (typeof ContactInquiryTopic)[keyof typeof ContactInquiryTopic];
+
+export const ContactInquiryTopic = {
+  general: "general",
+  financing: "financing",
+  "existing-inquiry": "existing-inquiry",
+  privacy: "privacy",
+  accessibility: "accessibility",
+} as const;
+
+export type ContactInquiryPreferredContactMethod =
+  (typeof ContactInquiryPreferredContactMethod)[keyof typeof ContactInquiryPreferredContactMethod];
+
+export const ContactInquiryPreferredContactMethod = {
+  email: "email",
+  phone: "phone",
+} as const;
+
+export interface ContactInquiry {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  name: string;
+  /** @maxLength 254 */
+  email: string;
+  /** @maxLength 30 */
+  phone?: string;
+  topic: ContactInquiryTopic;
+  /**
+   * @minLength 1
+   * @maxLength 5000
+   */
+  message: string;
+  preferredContactMethod: ContactInquiryPreferredContactMethod;
+  consent: boolean;
+  /**
+   * Honeypot, leave empty
+   * @maxLength 200
+   */
+  website?: string;
+  attribution?: ContactInquiryAttribution;
+}
+
+export interface ContactInquiryResponse {
+  /** Opaque, non-sequential inquiry reference */
+  reference: string;
+  message: string;
+  replayed?: boolean;
+}
+
+export interface ContactInquiryAdminItem {
+  reference: string;
+  topic: string;
+  createdAt: string;
+  borrowerEmailStatus: string;
+  borrowerEmailAttempts: number;
+  notificationEmailStatus: string;
+  notificationEmailAttempts: number;
+  crmStatus: string;
+  crmAttempts: number;
+  crmError: string | null;
+}
+
+export interface ContactInquiryAdminList {
+  items: ContactInquiryAdminItem[];
+  nextCursor?: string;
+}
+
+export type DscrInquiryPurpose =
+  (typeof DscrInquiryPurpose)[keyof typeof DscrInquiryPurpose];
+
+export const DscrInquiryPurpose = {
+  Purchase: "Purchase",
+  Refinance: "Refinance",
+} as const;
+
+export type DscrInquiryRentalIncomeBasis =
+  (typeof DscrInquiryRentalIncomeBasis)[keyof typeof DscrInquiryRentalIncomeBasis];
+
+export const DscrInquiryRentalIncomeBasis = {
+  "current-lease": "current-lease",
+  "estimated-market-rent": "estimated-market-rent",
+} as const;
+
+export type DscrInquiryOccupancy =
+  (typeof DscrInquiryOccupancy)[keyof typeof DscrInquiryOccupancy];
+
+export const DscrInquiryOccupancy = {
+  "non-owner-occupied": "non-owner-occupied",
+} as const;
+
+export type DscrInquiryConsentVersion =
+  (typeof DscrInquiryConsentVersion)[keyof typeof DscrInquiryConsentVersion];
+
+export const DscrInquiryConsentVersion = {
+  "lending-inquiryv1": "lending-inquiry.v1",
+} as const;
+
+export interface DscrInquiry {
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  firstName: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  lastName: string;
+  /** @maxLength 254 */
+  email: string;
+  /**
+   * @minLength 10
+   * @maxLength 30
+   */
+  phone: string;
+  /**
+   * @minLength 1
+   * @maxLength 300
+   */
+  propertyAddress: string;
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  propertyType: string;
+  /**
+   * @maximum 1000000000
+   * @exclusiveMinimum 0
+   */
+  estimatedValue: number;
+  /**
+   * @maximum 1000000000
+   * @exclusiveMinimum 0
+   */
+  amountRequested: number;
+  /**
+   * @minimum 0
+   * @maximum 1000000000
+   */
+  existingMortgagesLiens: number;
+  purpose: DscrInquiryPurpose;
+  /**
+   * @minimum 0
+   * @maximum 1000000000
+   */
+  monthlyRentalIncome: number;
+  /**
+   * @minimum 1
+   * @maximum 10000
+   */
+  unitCount: number;
+  rentalIncomeBasis?: DscrInquiryRentalIncomeBasis;
+  /** @maxLength 120 */
+  closingTimeline?: string;
+  /** @maxLength 3000 */
+  notes?: string;
+  occupancy: DscrInquiryOccupancy;
+  nonOwnerOccupiedConfirmation: boolean;
+  contactConsent: boolean;
+  marketingConsent?: boolean;
+  consentVersion: DscrInquiryConsentVersion;
+  /** @maxLength 200 */
+  website?: string;
+  attribution?: ContactInquiryAttribution;
+}
+
+export type HardMoneyInquiryPurpose =
+  (typeof HardMoneyInquiryPurpose)[keyof typeof HardMoneyInquiryPurpose];
+
+export const HardMoneyInquiryPurpose = {
+  Purchase: "Purchase",
+  Refinance: "Refinance",
+} as const;
+
+export type HardMoneyInquiryLoanOffer =
+  (typeof HardMoneyInquiryLoanOffer)[keyof typeof HardMoneyInquiryLoanOffer];
+
+export const HardMoneyInquiryLoanOffer = {
+  "hard-money": "hard-money",
+  construction: "construction",
+  "fix-and-flip": "fix-and-flip",
+} as const;
+
+export type HardMoneyInquiryConsentVersion =
+  (typeof HardMoneyInquiryConsentVersion)[keyof typeof HardMoneyInquiryConsentVersion];
+
+export const HardMoneyInquiryConsentVersion = {
+  "lending-inquiryv1": "lending-inquiry.v1",
+} as const;
+
+export type HardMoneyInquiryOccupancy =
+  (typeof HardMoneyInquiryOccupancy)[keyof typeof HardMoneyInquiryOccupancy];
+
+export const HardMoneyInquiryOccupancy = {
+  "non-owner-occupied": "non-owner-occupied",
+} as const;
+
+/**
+ * Occupancy applies only to the optional additional collateral, never the subject property.
+ */
+export type HardMoneyInquiryAdditionalCollateralOccupancy =
+  (typeof HardMoneyInquiryAdditionalCollateralOccupancy)[keyof typeof HardMoneyInquiryAdditionalCollateralOccupancy];
+
+export const HardMoneyInquiryAdditionalCollateralOccupancy = {
+  "owner-occupied": "owner-occupied",
+  "non-owner-occupied": "non-owner-occupied",
+} as const;
+
+export type HardMoneyInquiryAttribution = {
+  /** @maxLength 500 */
+  landingPath?: string;
+  /** @maxLength 500 */
+  referrer?: string;
+  /** @maxLength 200 */
+  utm_source?: string;
+  /** @maxLength 200 */
+  utm_medium?: string;
+  /** @maxLength 200 */
+  utm_campaign?: string;
+  /** @maxLength 200 */
+  utm_term?: string;
+  /** @maxLength 200 */
+  utm_content?: string;
+};
+
+export interface HardMoneyInquiry {
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  firstName: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  lastName: string;
+  /** @maxLength 254 */
+  email: string;
+  /**
+   * @minLength 10
+   * @maxLength 30
+   */
+  phone: string;
+  /**
+   * @minLength 1
+   * @maxLength 300
+   */
+  propertyAddress: string;
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  propertyType: string;
+  /**
+   * @maximum 1000000000
+   * @exclusiveMinimum 0
+   */
+  estimatedValue: number;
+  /**
+   * @maximum 1000000000
+   * @exclusiveMinimum 0
+   */
+  amountRequested: number;
+  /**
+   * @minimum 0
+   * @maximum 1000000000
+   */
+  existingMortgagesLiens: number;
+  purpose: HardMoneyInquiryPurpose;
+  /**
+   * @minLength 1
+   * @maxLength 300
+   */
+  businessUse: string;
+  loanOffer?: HardMoneyInquiryLoanOffer;
+  marketingConsent?: boolean;
+  consentVersion?: HardMoneyInquiryConsentVersion;
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  closingTimeline: string;
+  /**
+   * @deprecated
+   * @maxLength 120
+   */
+  timeline?: string;
+  occupancy?: HardMoneyInquiryOccupancy;
+  /** Confirms the subject property is business-purpose and non-owner-occupied. */
+  nonOwnerOccupiedConfirmation: boolean;
+  /**
+   * Optional additional collateral; its occupancy is captured separately.
+   * @maxLength 1000
+   */
+  additionalCollateral?: string;
+  /** Occupancy applies only to the optional additional collateral, never the subject property. */
+  additionalCollateralOccupancy?: HardMoneyInquiryAdditionalCollateralOccupancy;
+  /** @maxLength 3000 */
+  notes?: string;
+  contactConsent: boolean;
+  /**
+   * Honeypot, leave empty
+   * @maxLength 200
+   */
+  website?: string;
+  attribution?: HardMoneyInquiryAttribution;
+}
+
+export interface HardMoneyInquiryResponse {
+  /** Opaque, non-sequential inquiry reference */
+  reference: string;
+  message: string;
+  replayed?: boolean;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -30,9 +365,27 @@ export interface ApplicationSubmission {
 
 export interface ApplicationResponse {
   id: number;
+  /**
+   * Stable non-sensitive receipt reference, identical on replay.
+   * @minLength 1
+   */
+  reference: string;
+  replayed?: boolean;
   message: string;
 }
 
 export interface ErrorResponse {
   error: string;
 }
+
+export type ListAdminContactInquiriesParams = {
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
+  /**
+   * Opaque timestamp cursor returned by the previous page.
+   */
+  cursor?: string;
+};

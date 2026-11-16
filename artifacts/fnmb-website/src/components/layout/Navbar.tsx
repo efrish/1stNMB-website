@@ -4,7 +4,7 @@ import { Menu, X, Phone, Mail, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logoIcon from "@assets/fnmb-icon.png";
 
-const CRM_URL = "https://century-hollywood-crm.replit.app";
+const CRM_URL = "https://crm.1stnmb.com";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,6 +22,7 @@ export function Navbar() {
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "Services", path: "/services" },
+    { name: "Hard Money", path: "/hard-money-loans" },
     { name: "About Us", path: "/about" },
     { name: "Blog", path: "/blog" },
     { name: "Contact", path: "/contact" },
@@ -60,7 +61,7 @@ export function Navbar() {
         <Link href="/" className="flex items-center gap-3 group">
           <img
             src={logoIcon}
-            alt="First Nationwide Mortgage Bank"
+            alt="1stNMB"
             className="h-12 md:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <div className="flex flex-col leading-none">
@@ -69,7 +70,7 @@ export function Navbar() {
                 isScrolled ? "text-primary" : "text-white"
               }`}
             >
-              First Nationwide Mortgage Bank
+              1stNMB
             </span>
             <span className="text-[10px] md:text-[11px] font-semibold tracking-[0.2em] uppercase mt-1 text-accent">
               Your Path to Home Ownership

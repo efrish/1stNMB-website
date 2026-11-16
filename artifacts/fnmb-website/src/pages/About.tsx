@@ -18,13 +18,13 @@ export default function About() {
             initial="hidden" animate="visible" variants={fadeIn}
             className="font-serif text-4xl md:text-6xl font-bold mb-6"
           >
-            About First Nationwide
+            About 1stNMB
           </motion.h1>
           <motion.p 
             initial="hidden" animate="visible" variants={fadeIn} transition={{ delay: 0.1 }}
             className="text-xl text-primary-foreground/80 max-w-2xl mx-auto"
           >
-            Building communities and empowering investors through reliable, transparent mortgage financing since 1998.
+            Helping homebuyers and real-estate investors navigate mortgage financing with clear, responsive guidance.
           </motion.p>
         </div>
       </section>
@@ -50,6 +50,26 @@ export default function About() {
                 <div className="text-center">
                   <p className="font-semibold text-primary text-sm leading-tight">Edward Frish</p>
                   <p className="text-accent text-xs font-medium mt-0.5">President / Broker / Owner</p>
+                    <p className="text-muted-foreground text-[11px] leading-tight mt-2 max-w-[220px]">
+                      California DRE Broker License{" "}
+                      <a
+                        href="https://www2.dre.ca.gov/PublicASP/pplinfo.asp?License_id=01252271"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-primary"
+                      >
+                        01252271
+                      </a>
+                      <br />
+                      <a
+                        href="https://www.nmlsconsumeraccess.org/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-primary"
+                      >
+                        NMLS Individual ID 1345213
+                      </a>
+                    </p>
                 </div>
               </motion.div>
 
@@ -83,12 +103,35 @@ export default function About() {
               initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn}
               className="space-y-6"
             >
-              <h2 className="font-serif text-3xl font-bold text-primary">A Legacy of Trust</h2>
+              <h2 className="font-serif text-3xl font-bold text-primary">A Mortgage Financing Partnership</h2>
               <p className="text-muted-foreground leading-relaxed text-lg">
-                First Nationwide Mortgage Bank was founded on a simple principle: mortgage lending should be a partnership, not a transaction. For over two decades, we have provided stable capital and expert guidance to homebuyers and real estate investors across the country.
+                1stNMB is the public brand of Pacific Inter Capital Investment Solutions, Inc., doing business as First Nationwide Mortgage Bankers, a mortgage and real-estate financing broker in California. We provide clear guidance and practical financing structures for homebuyers and real-estate investors.
               </p>
               <p className="text-muted-foreground leading-relaxed text-lg">
-                We are not a tech startup trying to disrupt the industry with algorithms. We are seasoned financial professionals who believe in the power of human expertise, backed by modern efficiency.
+                Company licensing: California DRE Corporation License{" "}
+                <a
+                  href="https://www2.dre.ca.gov/PublicASP/pplinfo.asp?License_id=01875449"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-primary"
+                >
+                  01875449
+                </a>{" "}
+                and{" "}
+                <a
+                  href="https://www.nmlsconsumeraccess.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-primary"
+                >
+                  NMLS Company ID 327221
+                </a>
+              </p>
+              <p className="text-muted-foreground leading-relaxed text-lg">
+                Investment property financing outside California is potentially available only through eligible lending partners and is subject to property, lender, state, licensing, and underwriting requirements.
+              </p>
+              <p className="text-muted-foreground leading-relaxed text-lg">
+                We pair human expertise with modern efficiency, keeping communication clear while giving each financing request the careful attention it deserves.
               </p>
             </motion.div>
           </div>

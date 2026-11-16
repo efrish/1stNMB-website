@@ -8,6 +8,439 @@
 import * as zod from "zod";
 
 /**
+ * Saves a contact inquiry before independently attempting team, visitor, and CRM delivery.
+ * @summary Submit a public contact inquiry
+ */
+export const submitContactInquiryHeaderIdempotencyKeyMin = 8;
+export const submitContactInquiryHeaderIdempotencyKeyMax = 200;
+
+export const submitContactInquiryHeaderIdempotencyKeyRegExp = new RegExp(
+  "^[A-Za-z0-9._:-]+$",
+);
+
+export const SubmitContactInquiryHeader = zod.object({
+  "Idempotency-Key": zod
+    .string()
+    .min(submitContactInquiryHeaderIdempotencyKeyMin)
+    .max(submitContactInquiryHeaderIdempotencyKeyMax)
+    .regex(submitContactInquiryHeaderIdempotencyKeyRegExp)
+    .describe(
+      "Stable caller-generated key for one logical submission. Reusing it with a different payload is rejected.",
+    ),
+});
+
+export const submitContactInquiryBodyNameMax = 200;
+
+export const submitContactInquiryBodyEmailMax = 254;
+
+export const submitContactInquiryBodyPhoneMax = 30;
+
+export const submitContactInquiryBodyMessageMax = 5000;
+
+export const submitContactInquiryBodyWebsiteMax = 200;
+
+export const submitContactInquiryBodyAttributionLandingPathMax = 500;
+
+export const submitContactInquiryBodyAttributionReferrerMax = 500;
+
+export const submitContactInquiryBodyAttributionUtmSourceMax = 200;
+
+export const submitContactInquiryBodyAttributionUtmMediumMax = 200;
+
+export const submitContactInquiryBodyAttributionUtmCampaignMax = 200;
+
+export const submitContactInquiryBodyAttributionUtmTermMax = 200;
+
+export const submitContactInquiryBodyAttributionUtmContentMax = 200;
+
+export const SubmitContactInquiryBody = zod.object({
+  name: zod.string().min(1).max(submitContactInquiryBodyNameMax),
+  email: zod.string().email().max(submitContactInquiryBodyEmailMax),
+  phone: zod.string().max(submitContactInquiryBodyPhoneMax).optional(),
+  topic: zod.enum([
+    "general",
+    "financing",
+    "existing-inquiry",
+    "privacy",
+    "accessibility",
+  ]),
+  message: zod.string().min(1).max(submitContactInquiryBodyMessageMax),
+  preferredContactMethod: zod.enum(["email", "phone"]),
+  consent: zod.literal(true),
+  website: zod
+    .string()
+    .max(submitContactInquiryBodyWebsiteMax)
+    .optional()
+    .describe("Honeypot, leave empty"),
+  attribution: zod
+    .object({
+      landingPath: zod
+        .string()
+        .max(submitContactInquiryBodyAttributionLandingPathMax)
+        .optional(),
+      referrer: zod
+        .string()
+        .max(submitContactInquiryBodyAttributionReferrerMax)
+        .optional(),
+      utm_source: zod
+        .string()
+        .max(submitContactInquiryBodyAttributionUtmSourceMax)
+        .optional(),
+      utm_medium: zod
+        .string()
+        .max(submitContactInquiryBodyAttributionUtmMediumMax)
+        .optional(),
+      utm_campaign: zod
+        .string()
+        .max(submitContactInquiryBodyAttributionUtmCampaignMax)
+        .optional(),
+      utm_term: zod
+        .string()
+        .max(submitContactInquiryBodyAttributionUtmTermMax)
+        .optional(),
+      utm_content: zod
+        .string()
+        .max(submitContactInquiryBodyAttributionUtmContentMax)
+        .optional(),
+    })
+    .optional(),
+});
+
+export const SubmitContactInquiryResponse = zod.object({
+  reference: zod.string().describe("Opaque, non-sequential inquiry reference"),
+  message: zod.string(),
+  replayed: zod.boolean().optional(),
+});
+
+/**
+ * New submissions require lending-inquiry.v1 consentVersion, true contactConsent and nonOwnerOccupiedConfirmation, explicit non-owner-occupied occupancy, and an explicit boolean marketingConsent (false is valid). Exact historical-key replays return the existing receipt without delivery.
+ * @summary Submit a non-owner-occupied rental loan inquiry
+ */
+export const submitDscrInquiryHeaderIdempotencyKeyMin = 8;
+export const submitDscrInquiryHeaderIdempotencyKeyMax = 200;
+
+export const SubmitDscrInquiryHeader = zod.object({
+  "Idempotency-Key": zod
+    .string()
+    .min(submitDscrInquiryHeaderIdempotencyKeyMin)
+    .max(submitDscrInquiryHeaderIdempotencyKeyMax),
+});
+
+export const submitDscrInquiryBodyFirstNameMax = 100;
+
+export const submitDscrInquiryBodyLastNameMax = 100;
+
+export const submitDscrInquiryBodyEmailMax = 254;
+
+export const submitDscrInquiryBodyPhoneMin = 10;
+export const submitDscrInquiryBodyPhoneMax = 30;
+
+export const submitDscrInquiryBodyPropertyAddressMax = 300;
+
+export const submitDscrInquiryBodyPropertyTypeMax = 120;
+
+export const submitDscrInquiryBodyEstimatedValueExclusiveMin = 0;
+export const submitDscrInquiryBodyEstimatedValueMax = 1000000000;
+
+export const submitDscrInquiryBodyAmountRequestedExclusiveMin = 0;
+export const submitDscrInquiryBodyAmountRequestedMax = 1000000000;
+
+export const submitDscrInquiryBodyExistingMortgagesLiensMin = 0;
+export const submitDscrInquiryBodyExistingMortgagesLiensMax = 1000000000;
+
+export const submitDscrInquiryBodyMonthlyRentalIncomeMin = 0;
+export const submitDscrInquiryBodyMonthlyRentalIncomeMax = 1000000000;
+
+export const submitDscrInquiryBodyUnitCountMax = 10000;
+
+export const submitDscrInquiryBodyClosingTimelineMax = 120;
+
+export const submitDscrInquiryBodyNotesMax = 3000;
+
+export const submitDscrInquiryBodyWebsiteMax = 200;
+
+export const submitDscrInquiryBodyAttributionLandingPathMax = 500;
+
+export const submitDscrInquiryBodyAttributionReferrerMax = 500;
+
+export const submitDscrInquiryBodyAttributionUtmSourceMax = 200;
+
+export const submitDscrInquiryBodyAttributionUtmMediumMax = 200;
+
+export const submitDscrInquiryBodyAttributionUtmCampaignMax = 200;
+
+export const submitDscrInquiryBodyAttributionUtmTermMax = 200;
+
+export const submitDscrInquiryBodyAttributionUtmContentMax = 200;
+
+export const SubmitDscrInquiryBody = zod.object({
+  firstName: zod.string().min(1).max(submitDscrInquiryBodyFirstNameMax),
+  lastName: zod.string().min(1).max(submitDscrInquiryBodyLastNameMax),
+  email: zod.string().email().max(submitDscrInquiryBodyEmailMax),
+  phone: zod
+    .string()
+    .min(submitDscrInquiryBodyPhoneMin)
+    .max(submitDscrInquiryBodyPhoneMax),
+  propertyAddress: zod
+    .string()
+    .min(1)
+    .max(submitDscrInquiryBodyPropertyAddressMax),
+  propertyType: zod.string().min(1).max(submitDscrInquiryBodyPropertyTypeMax),
+  estimatedValue: zod
+    .number()
+    .gt(submitDscrInquiryBodyEstimatedValueExclusiveMin)
+    .max(submitDscrInquiryBodyEstimatedValueMax),
+  amountRequested: zod
+    .number()
+    .gt(submitDscrInquiryBodyAmountRequestedExclusiveMin)
+    .max(submitDscrInquiryBodyAmountRequestedMax),
+  existingMortgagesLiens: zod
+    .number()
+    .min(submitDscrInquiryBodyExistingMortgagesLiensMin)
+    .max(submitDscrInquiryBodyExistingMortgagesLiensMax),
+  purpose: zod.enum(["Purchase", "Refinance"]),
+  monthlyRentalIncome: zod
+    .number()
+    .min(submitDscrInquiryBodyMonthlyRentalIncomeMin)
+    .max(submitDscrInquiryBodyMonthlyRentalIncomeMax),
+  unitCount: zod.number().min(1).max(submitDscrInquiryBodyUnitCountMax),
+  rentalIncomeBasis: zod
+    .enum(["current-lease", "estimated-market-rent"])
+    .optional(),
+  closingTimeline: zod
+    .string()
+    .max(submitDscrInquiryBodyClosingTimelineMax)
+    .optional(),
+  notes: zod.string().max(submitDscrInquiryBodyNotesMax).optional(),
+  occupancy: zod.enum(["non-owner-occupied"]),
+  nonOwnerOccupiedConfirmation: zod.boolean(),
+  contactConsent: zod.boolean(),
+  marketingConsent: zod.boolean().optional(),
+  consentVersion: zod.enum(["lending-inquiry.v1"]),
+  website: zod.string().max(submitDscrInquiryBodyWebsiteMax).optional(),
+  attribution: zod
+    .object({
+      landingPath: zod
+        .string()
+        .max(submitDscrInquiryBodyAttributionLandingPathMax)
+        .optional(),
+      referrer: zod
+        .string()
+        .max(submitDscrInquiryBodyAttributionReferrerMax)
+        .optional(),
+      utm_source: zod
+        .string()
+        .max(submitDscrInquiryBodyAttributionUtmSourceMax)
+        .optional(),
+      utm_medium: zod
+        .string()
+        .max(submitDscrInquiryBodyAttributionUtmMediumMax)
+        .optional(),
+      utm_campaign: zod
+        .string()
+        .max(submitDscrInquiryBodyAttributionUtmCampaignMax)
+        .optional(),
+      utm_term: zod
+        .string()
+        .max(submitDscrInquiryBodyAttributionUtmTermMax)
+        .optional(),
+      utm_content: zod
+        .string()
+        .max(submitDscrInquiryBodyAttributionUtmContentMax)
+        .optional(),
+    })
+    .optional(),
+});
+
+export const SubmitDscrInquiryResponse = zod.object({
+  reference: zod.string().describe("Opaque, non-sequential inquiry reference"),
+  message: zod.string(),
+  replayed: zod.boolean().optional(),
+});
+
+/**
+ * New submissions require lending-inquiry.v1 consentVersion, true contactConsent and nonOwnerOccupiedConfirmation, explicit non-owner-occupied occupancy, and an explicit boolean marketingConsent (false is valid). The body schema preserves historical replay compatibility; the server enforces these new-inquiry requirements after exact-key replay lookup.
+ * @summary Submit a business-purpose hard-money inquiry
+ */
+export const submitHardMoneyInquiryHeaderIdempotencyKeyMin = 8;
+export const submitHardMoneyInquiryHeaderIdempotencyKeyMax = 200;
+
+export const submitHardMoneyInquiryHeaderIdempotencyKeyRegExp = new RegExp(
+  "^[A-Za-z0-9._:-]+$",
+);
+
+export const SubmitHardMoneyInquiryHeader = zod.object({
+  "Idempotency-Key": zod
+    .string()
+    .min(submitHardMoneyInquiryHeaderIdempotencyKeyMin)
+    .max(submitHardMoneyInquiryHeaderIdempotencyKeyMax)
+    .regex(submitHardMoneyInquiryHeaderIdempotencyKeyRegExp)
+    .describe(
+      "Stable caller-generated key for one logical submission. Reusing it with a different payload is rejected.",
+    ),
+});
+
+export const submitHardMoneyInquiryBodyFirstNameMax = 100;
+
+export const submitHardMoneyInquiryBodyLastNameMax = 100;
+
+export const submitHardMoneyInquiryBodyEmailMax = 254;
+
+export const submitHardMoneyInquiryBodyPhoneMin = 10;
+export const submitHardMoneyInquiryBodyPhoneMax = 30;
+
+export const submitHardMoneyInquiryBodyPropertyAddressMax = 300;
+
+export const submitHardMoneyInquiryBodyPropertyTypeMax = 120;
+
+export const submitHardMoneyInquiryBodyEstimatedValueExclusiveMin = 0;
+export const submitHardMoneyInquiryBodyEstimatedValueMax = 1000000000;
+
+export const submitHardMoneyInquiryBodyAmountRequestedExclusiveMin = 0;
+export const submitHardMoneyInquiryBodyAmountRequestedMax = 1000000000;
+
+export const submitHardMoneyInquiryBodyExistingMortgagesLiensMin = 0;
+export const submitHardMoneyInquiryBodyExistingMortgagesLiensMax = 1000000000;
+
+export const submitHardMoneyInquiryBodyBusinessUseMax = 300;
+
+export const submitHardMoneyInquiryBodyClosingTimelineMax = 120;
+
+export const submitHardMoneyInquiryBodyTimelineMax = 120;
+
+export const submitHardMoneyInquiryBodyOccupancyDefault = `non-owner-occupied`;
+export const submitHardMoneyInquiryBodyAdditionalCollateralMax = 1000;
+
+export const submitHardMoneyInquiryBodyNotesMax = 3000;
+
+export const submitHardMoneyInquiryBodyWebsiteMax = 200;
+
+export const submitHardMoneyInquiryBodyAttributionLandingPathMax = 500;
+
+export const submitHardMoneyInquiryBodyAttributionReferrerMax = 500;
+
+export const submitHardMoneyInquiryBodyAttributionUtmSourceMax = 200;
+
+export const submitHardMoneyInquiryBodyAttributionUtmMediumMax = 200;
+
+export const submitHardMoneyInquiryBodyAttributionUtmCampaignMax = 200;
+
+export const submitHardMoneyInquiryBodyAttributionUtmTermMax = 200;
+
+export const submitHardMoneyInquiryBodyAttributionUtmContentMax = 200;
+
+export const SubmitHardMoneyInquiryBody = zod.object({
+  firstName: zod.string().min(1).max(submitHardMoneyInquiryBodyFirstNameMax),
+  lastName: zod.string().min(1).max(submitHardMoneyInquiryBodyLastNameMax),
+  email: zod.string().email().max(submitHardMoneyInquiryBodyEmailMax),
+  phone: zod
+    .string()
+    .min(submitHardMoneyInquiryBodyPhoneMin)
+    .max(submitHardMoneyInquiryBodyPhoneMax),
+  propertyAddress: zod
+    .string()
+    .min(1)
+    .max(submitHardMoneyInquiryBodyPropertyAddressMax),
+  propertyType: zod
+    .string()
+    .min(1)
+    .max(submitHardMoneyInquiryBodyPropertyTypeMax),
+  estimatedValue: zod
+    .number()
+    .gt(submitHardMoneyInquiryBodyEstimatedValueExclusiveMin)
+    .max(submitHardMoneyInquiryBodyEstimatedValueMax),
+  amountRequested: zod
+    .number()
+    .gt(submitHardMoneyInquiryBodyAmountRequestedExclusiveMin)
+    .max(submitHardMoneyInquiryBodyAmountRequestedMax),
+  existingMortgagesLiens: zod
+    .number()
+    .min(submitHardMoneyInquiryBodyExistingMortgagesLiensMin)
+    .max(submitHardMoneyInquiryBodyExistingMortgagesLiensMax),
+  purpose: zod.enum(["Purchase", "Refinance"]),
+  businessUse: zod
+    .string()
+    .min(1)
+    .max(submitHardMoneyInquiryBodyBusinessUseMax),
+  loanOffer: zod
+    .enum(["hard-money", "construction", "fix-and-flip"])
+    .optional(),
+  marketingConsent: zod.boolean().optional(),
+  consentVersion: zod.enum(["lending-inquiry.v1"]).optional(),
+  closingTimeline: zod
+    .string()
+    .min(1)
+    .max(submitHardMoneyInquiryBodyClosingTimelineMax),
+  timeline: zod.string().max(submitHardMoneyInquiryBodyTimelineMax).optional(),
+  occupancy: zod
+    .enum(["non-owner-occupied"])
+    .default(submitHardMoneyInquiryBodyOccupancyDefault),
+  nonOwnerOccupiedConfirmation: zod
+    .literal(true)
+    .describe(
+      "Confirms the subject property is business-purpose and non-owner-occupied.",
+    ),
+  additionalCollateral: zod
+    .string()
+    .max(submitHardMoneyInquiryBodyAdditionalCollateralMax)
+    .optional()
+    .describe(
+      "Optional additional collateral; its occupancy is captured separately.",
+    ),
+  additionalCollateralOccupancy: zod
+    .enum(["owner-occupied", "non-owner-occupied"])
+    .optional()
+    .describe(
+      "Occupancy applies only to the optional additional collateral, never the subject property.",
+    ),
+  notes: zod.string().max(submitHardMoneyInquiryBodyNotesMax).optional(),
+  contactConsent: zod.literal(true),
+  website: zod
+    .string()
+    .max(submitHardMoneyInquiryBodyWebsiteMax)
+    .optional()
+    .describe("Honeypot, leave empty"),
+  attribution: zod
+    .object({
+      landingPath: zod
+        .string()
+        .max(submitHardMoneyInquiryBodyAttributionLandingPathMax)
+        .optional(),
+      referrer: zod
+        .string()
+        .max(submitHardMoneyInquiryBodyAttributionReferrerMax)
+        .optional(),
+      utm_source: zod
+        .string()
+        .max(submitHardMoneyInquiryBodyAttributionUtmSourceMax)
+        .optional(),
+      utm_medium: zod
+        .string()
+        .max(submitHardMoneyInquiryBodyAttributionUtmMediumMax)
+        .optional(),
+      utm_campaign: zod
+        .string()
+        .max(submitHardMoneyInquiryBodyAttributionUtmCampaignMax)
+        .optional(),
+      utm_term: zod
+        .string()
+        .max(submitHardMoneyInquiryBodyAttributionUtmTermMax)
+        .optional(),
+      utm_content: zod
+        .string()
+        .max(submitHardMoneyInquiryBodyAttributionUtmContentMax)
+        .optional(),
+    })
+    .optional(),
+});
+
+export const SubmitHardMoneyInquiryResponse = zod.object({
+  reference: zod.string().describe("Opaque, non-sequential inquiry reference"),
+  message: zod.string(),
+  replayed: zod.boolean().optional(),
+});
+
+/**
  * Returns server health status
  * @summary Health check
  */
@@ -16,9 +449,27 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Saves application to database and sends email notification
+ * Saves application to the database and starts independent notification and CRM delivery
  * @summary Submit a mortgage application
  */
+export const submitApplicationHeaderIdempotencyKeyMin = 8;
+export const submitApplicationHeaderIdempotencyKeyMax = 200;
+
+export const submitApplicationHeaderIdempotencyKeyRegExp = new RegExp(
+  "^[A-Za-z0-9._:-]+$",
+);
+
+export const SubmitApplicationHeader = zod.object({
+  "Idempotency-Key": zod
+    .string()
+    .min(submitApplicationHeaderIdempotencyKeyMin)
+    .max(submitApplicationHeaderIdempotencyKeyMax)
+    .regex(submitApplicationHeaderIdempotencyKeyRegExp)
+    .describe(
+      "Persistent key for one logical submission. Replays do not create another lead or send another notification.",
+    ),
+});
+
 export const SubmitApplicationBody = zod.object({
   type: zod.enum(["long-term", "short-term"]),
   firstName: zod.string(),
@@ -26,4 +477,50 @@ export const SubmitApplicationBody = zod.object({
   email: zod.string(),
   phone: zod.string(),
   data: zod.record(zod.string(), zod.unknown()),
+});
+
+export const SubmitApplicationResponse = zod.object({
+  id: zod.number(),
+  reference: zod
+    .string()
+    .min(1)
+    .describe("Stable non-sensitive receipt reference, identical on replay."),
+  replayed: zod.boolean().optional(),
+  message: zod.string(),
+});
+
+/**
+ * @summary List safe contact inquiry delivery projections
+ */
+export const listAdminContactInquiriesQueryLimitDefault = 50;
+export const listAdminContactInquiriesQueryLimitMax = 50;
+
+export const ListAdminContactInquiriesQueryParams = zod.object({
+  limit: zod.coerce
+    .number()
+    .min(1)
+    .max(listAdminContactInquiriesQueryLimitMax)
+    .default(listAdminContactInquiriesQueryLimitDefault),
+  cursor: zod.coerce
+    .string()
+    .optional()
+    .describe("Opaque timestamp cursor returned by the previous page."),
+});
+
+export const ListAdminContactInquiriesResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      reference: zod.string(),
+      topic: zod.string(),
+      createdAt: zod.coerce.date(),
+      borrowerEmailStatus: zod.string(),
+      borrowerEmailAttempts: zod.number(),
+      notificationEmailStatus: zod.string(),
+      notificationEmailAttempts: zod.number(),
+      crmStatus: zod.string(),
+      crmAttempts: zod.number(),
+      crmError: zod.string().nullable(),
+    }),
+  ),
+  nextCursor: zod.string().optional(),
 });

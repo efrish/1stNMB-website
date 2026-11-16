@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,22 +9,64 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
+import type { AttributionData } from "@/components/TrackingProvider";
+import {
+  createSessionApplicationStore,
+  claimSubmissionGuard,
+  processApplicationSubmission,
+  readApplicationAttribution,
+  type ApplicationPayload,
+} from "./ApplicationSubmission.logic";
 
 const personalSchema = z.object({
   firstName: z.string().min(2, "Required"),
   lastName: z.string().min(2, "Required"),
   email: z.string().email("Invalid email"),
   phone: z.string().min(10, "Required"),
+  ssn: z.string().min(9, "Required"),
 });
 
-const propertySchema = z.object({
+export const longTermPropertySchema = z.object({
   address: z.string().min(5, "Required"),
   city: z.string().min(2, "Required"),
   state: z.string().min(2, "Required"),
   zip: z.string().min(5, "Required"),
   purchasePrice: z.coerce.number().min(10000, "Required"),
   downPayment: z.coerce.number().min(0, "Required"),
+  loanAmount: z.coerce.number().positive("Enter a requested loan amount"),
+  purpose: z.enum(["purchase", "refinance"]),
 });
+
+export function buildLongTermPayload(
+  personal: z.infer<typeof personalSchema>,
+  property: z.infer<typeof longTermPropertySchema>,
+  financial: z.infer<typeof financialSchema>,
+  attribution?: AttributionData,
+): ApplicationPayload {
+  return {
+    type: "long-term",
+    firstName: personal.firstName,
+    lastName: personal.lastName,
+    email: personal.email,
+    phone: personal.phone,
+    data: {
+      "SSN (last 4)": personal.ssn.slice(-4),
+      "Property Address": `${property.address}, ${property.city}, ${property.state} ${property.zip}`,
+      "Address Line 1": property.address,
+      "City": property.city,
+      "State": property.state,
+      "Postal Code": property.zip,
+      "Loan Purpose": property.purpose,
+      "Loan Amount": Number(property.loanAmount),
+      "Purchase Price": `$${Number(property.purchasePrice).toLocaleString()}`,
+      "Down Payment": `$${Number(property.downPayment).toLocaleString()}`,
+      "Annual Income": `$${Number(financial.annualIncome).toLocaleString()}`,
+      "Employer": financial.employer,
+      "Years Employed": financial.yearsEmployed,
+      ...(attribution ? { Attribution: attribution } : {}),
+    },
+  };
+}
 
 const financialSchema = z.object({
   annualIncome: z.coerce.number().min(10000, "Required"),
@@ -32,19 +74,47 @@ const financialSchema = z.object({
   yearsEmployed: z.coerce.number().min(0, "Required"),
 });
 
+type StepForm = {
+  trigger: (
+    name?: undefined,
+    options?: { shouldFocus?: boolean },
+  ) => Promise<boolean>;
+};
+
+export const validateStep = (currentForm: StepForm) =>
+  currentForm.trigger(undefined, { shouldFocus: true });
+
 export default function LongTermApplication() {
   const { toast } = useToast();
+  const store = useRef(createSessionApplicationStore("fnmb.long-term-application.submission.v1"));
+  const initialReceipt = useRef<ReturnType<typeof store.current.get>>(null);
+  const initialReceiptRead = useRef(false);
+  if (!initialReceiptRead.current) {
+    try {
+      initialReceipt.current = store.current.get();
+    } catch {
+      // Submission remains fail-closed; processApplicationSubmission will
+      // surface the storage guidance if the user attempts to submit.
+    }
+    initialReceiptRead.current = true;
+  }
   const [step, setStep] = useState(1);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [contactConsent, setContactConsent] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(initialReceipt.current?.kind === "receipt");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [reference, setReference] = useState(
+    initialReceipt.current?.kind === "receipt" ? initialReceipt.current.reference : "",
+  );
+  const submittingRef = useRef(false);
+  const attributionRef = useRef<AttributionData | undefined>(undefined);
+  const attributionCapturedRef = useRef(false);
 
   // Forms
-  const personalForm = useForm({ resolver: zodResolver(personalSchema), defaultValues: { firstName: "", lastName: "", email: "", phone: "" } });
-  const propertyForm = useForm({ resolver: zodResolver(propertySchema), defaultValues: { address: "", city: "", state: "", zip: "", purchasePrice: 0, downPayment: 0 } });
+  const personalForm = useForm({ resolver: zodResolver(personalSchema), defaultValues: { firstName: "", lastName: "", email: "", phone: "", ssn: "" } });
+  const propertyForm = useForm({ resolver: zodResolver(longTermPropertySchema), defaultValues: { address: "", city: "", state: "", zip: "", purchasePrice: 0, downPayment: 0, loanAmount: 0, purpose: "purchase" as const } });
   const financialForm = useForm({ resolver: zodResolver(financialSchema), defaultValues: { annualIncome: 0, employer: "", yearsEmployed: 0 } });
 
-  const nextStep = async (currentForm: any) => {
-    const isValid = await currentForm.trigger();
+  const nextStep = async (currentForm: StepForm) => {
+    const isValid = await validateStep(currentForm);
     if (isValid) {
       setStep(step + 1);
       window.scrollTo(0, 0);
@@ -52,14 +122,12 @@ export default function LongTermApplication() {
   };
 
   const submitApplication = async () => {
+    if (!claimSubmissionGuard(submittingRef)) return;
+    setIsSubmitting(true);
     const isValid = await financialForm.trigger();
-    if (!isValid) return;
-    if (!contactConsent) {
-      toast({
-        title: "Consent Required",
-        description: "Please authorize us to contact you about this loan request.",
-        variant: "destructive",
-      });
+    if (!isValid) {
+      submittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
@@ -68,34 +136,27 @@ export default function LongTermApplication() {
     const financial = financialForm.getValues();
 
     try {
-      const res = await fetch("/api/applications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "long-term",
-          firstName: personal.firstName,
-          lastName: personal.lastName,
-          email: personal.email,
-          phone: personal.phone,
-          data: {
-            "Property Address": `${property.address}, ${property.city}, ${property.state} ${property.zip}`,
-            "Purchase Price": `$${Number(property.purchasePrice).toLocaleString()}`,
-            "Down Payment": `$${Number(property.downPayment).toLocaleString()}`,
-            "Annual Income": `$${Number(financial.annualIncome).toLocaleString()}`,
-            "Employer": financial.employer,
-            "Years Employed": financial.yearsEmployed,
-            "Contact Consent": "Yes — phone, text, and email about this request",
-          },
-        }),
+      if (!attributionCapturedRef.current) {
+        attributionRef.current = readApplicationAttribution();
+        attributionCapturedRef.current = true;
+      }
+      const result = await processApplicationSubmission(buildLongTermPayload(personal, property, financial, attributionRef.current), {
+        fetchFn: fetch,
+        store: store.current,
+        cryptoSubtle: window.crypto.subtle,
+        generateKey: () => window.crypto.randomUUID(),
       });
-
-      if (!res.ok) throw new Error("Submission failed");
-
-      setIsSubmitted(true);
-      toast({ title: "Application Submitted", description: "Your long-term mortgage application has been received." });
-      window.scrollTo(0, 0);
-    } catch {
-      toast({ title: "Submission Error", description: "Please try again or call us at (818) 371-1665.", variant: "destructive" });
+      if (result.type === "success") {
+        setReference(result.reference);
+        setIsSubmitted(true);
+        toast({ title: "Application Submitted", description: "Your long-term mortgage application has been received." });
+        window.scrollTo(0, 0);
+      } else {
+        toast({ title: result.type === "conflict" ? "Submission Safety Check" : "Submission Error", description: result.message, variant: "destructive" });
+      }
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -111,11 +172,30 @@ export default function LongTermApplication() {
           </div>
           <h1 className="font-serif text-3xl font-bold text-primary mb-4">Application Received!</h1>
           <p className="text-muted-foreground mb-8">
-            Thank you for choosing First Nationwide. A senior loan officer will review your file and contact you within 24–48 hours.
+            Thank you for submitting your information to 1stNMB. A team member may review your file and follow up regarding next steps.
           </p>
+           {reference && <p className="text-sm text-muted-foreground mb-6">Reference: {reference}</p>}
           <Link href="/">
             <Button size="lg" className="w-full">Return to Home</Button>
           </Link>
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full mt-2"
+            onClick={() => {
+              store.current.clear();
+              personalForm.reset();
+              propertyForm.reset();
+              financialForm.reset();
+              attributionRef.current = undefined;
+              attributionCapturedRef.current = false;
+              setStep(1);
+              setReference("");
+              setIsSubmitted(false);
+            }}
+          >
+            Start a new application
+          </Button>
         </motion.div>
       </div>
     );
@@ -126,7 +206,7 @@ export default function LongTermApplication() {
       <div className="bg-primary pt-12 pb-24 text-white">
         <div className="container mx-auto px-4 max-w-3xl text-center">
           <h1 className="font-serif text-4xl font-bold mb-4">Long-Term Mortgage Application</h1>
-          <p className="text-primary-foreground/80">Submit your information for a case-by-case review by a loan specialist.</p>
+          <p className="text-primary-foreground/80">1stNMB is a California mortgage and real-estate financing broker—not a bank or direct lender. California availability and any financing review are subject to lender criteria, underwriting, eligibility, rates, terms, and approval.</p>
         </div>
       </div>
 
@@ -159,30 +239,118 @@ export default function LongTermApplication() {
             {/* Step 1: Personal */}
             {step === 1 && (
               <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
-                <h2 className="font-serif text-2xl font-bold text-primary mb-6">Personal Information</h2>
-                <Form {...personalForm}>
-                  <form className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField control={personalForm.control} name="firstName" render={({ field }) => (
-                        <FormItem><FormLabel>First Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                <fieldset className="m-0 min-w-0 border-0 p-0">
+                  <legend className="mb-6 block font-serif text-2xl font-bold text-primary">Personal Information</legend>
+                  <Form {...personalForm}>
+                    <form className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                       <FormField control={propertyForm.control} name="purpose" render={({ field }) => (
+                         <FormItem><FormLabel>Loan Purpose</FormLabel><FormControl>
+                           <select className="flex h-10 w-full rounded-md border border-input bg-white px-3 py-2 text-sm" {...field} required>
+                             <option value="purchase">Purchase</option>
+                             <option value="refinance">Refinance</option>
+                           </select>
+                         </FormControl><FormMessage /></FormItem>
+                       )} />
+                       <FormField control={propertyForm.control} name="loanAmount" render={({ field }) => (
+                         <FormItem><FormLabel>Requested Loan Amount ($)</FormLabel><FormControl><Input type="number" min="1" {...field} /></FormControl><FormMessage /></FormItem>
+                       )} />
+                     </div>
+                     <div className="grid grid-cols-2 gap-4">
+                        <FormField control={personalForm.control} name="firstName" render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>First Name <span aria-hidden="true">*</span></FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                autoComplete="given-name"
+                                data-testid="input-first-name"
+                                required
+                                aria-required="true"
+                              />
+                            </FormControl>
+                            <FormMessage role="alert" />
+                          </FormItem>
+                        )} />
+                        <FormField control={personalForm.control} name="lastName" render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Last Name <span aria-hidden="true">*</span></FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                autoComplete="family-name"
+                                data-testid="input-last-name"
+                                required
+                                aria-required="true"
+                              />
+                            </FormControl>
+                            <FormMessage role="alert" />
+                          </FormItem>
+                        )} />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField control={personalForm.control} name="email" render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email <span aria-hidden="true">*</span></FormLabel>
+                            <FormControl>
+                              <Input
+                                type="email"
+                                {...field}
+                                autoComplete="email"
+                                data-testid="input-email"
+                                required
+                                aria-required="true"
+                              />
+                            </FormControl>
+                            <FormMessage role="alert" />
+                          </FormItem>
+                        )} />
+                        <FormField control={personalForm.control} name="phone" render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Phone <span aria-hidden="true">*</span></FormLabel>
+                            <FormControl>
+                              <Input
+                                type="tel"
+                                {...field}
+                                autoComplete="tel"
+                                data-testid="input-phone"
+                                required
+                                aria-required="true"
+                              />
+                            </FormControl>
+                            <FormMessage role="alert" />
+                          </FormItem>
+                        )} />
+                      </div>
+                      <FormField control={personalForm.control} name="ssn" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Social Security Number <span aria-hidden="true">*</span></FormLabel>
+                          <FormControl>
+                            <Input
+                              type="password"
+                              placeholder="XXX-XX-XXXX"
+                              {...field}
+                              autoComplete="off"
+                              data-testid="input-ssn"
+                              required
+                              aria-required="true"
+                            />
+                          </FormControl>
+                          <FormMessage role="alert" />
+                        </FormItem>
                       )} />
-                      <FormField control={personalForm.control} name="lastName" render={({ field }) => (
-                        <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                      )} />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField control={personalForm.control} name="email" render={({ field }) => (
-                        <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
-                      )} />
-                      <FormField control={personalForm.control} name="phone" render={({ field }) => (
-                        <FormItem><FormLabel>Phone</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                      )} />
-                    </div>
-                    <Button type="button" size="lg" className="w-full mt-6" onClick={() => nextStep(personalForm)}>
-                      Continue <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  </form>
-                </Form>
+                      <Button
+                        type="button"
+                        size="lg"
+                        className="w-full mt-6"
+                        data-testid="button-continue-personal"
+                        onClick={() => nextStep(personalForm)}
+                      >
+                        Continue <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    </form>
+                  </Form>
+                </fieldset>
               </motion.div>
             )}
 
@@ -279,24 +447,15 @@ export default function LongTermApplication() {
                   </div>
                 </div>
 
-                <label className="flex items-start gap-3 rounded-lg border border-border bg-white p-4 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={contactConsent}
-                    onChange={(event) => setContactConsent(event.target.checked)}
-                    className="mt-1 h-4 w-4"
-                  />
-                  <span>
-                    By submitting, I agree that First Nationwide Mortgage Bank may contact me about this request by phone, text, or email at the information provided. Consent is not a condition of obtaining services. Message and data rates may apply.
-                  </span>
-                </label>
-
                 <div className="flex gap-4 pt-4">
                   <Button type="button" variant="outline" onClick={() => setStep(3)}>Back to Edit</Button>
-                  <Button type="button" size="lg" className="flex-1 bg-accent text-primary hover:bg-accent/90" onClick={submitApplication}>
-                    Submit Final Application
+                  <Button type="button" disabled={isSubmitting} size="lg" className="flex-1 bg-accent text-primary hover:bg-accent/90" onClick={submitApplication}>
+                    {isSubmitting ? "Submitting…" : "Submit Application"}
                   </Button>
                 </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Subject to underwriting, eligibility, lender approval, rates, terms, and availability, which vary. No guaranteed approval, funding, or timing; this is not an offer or commitment.
+                </p>
               </motion.div>
             )}
 
