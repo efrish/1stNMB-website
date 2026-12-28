@@ -19,16 +19,16 @@ export default function PrivacyPolicy() {
         </p>
 
         <p>
-          Pacific Inter Capital Investment Solutions, Inc., doing business as First Nationwide Mortgage Bankers (
-          "<strong>1stNMB</strong>," "<strong>we</strong>," "<strong>us</strong>," or "<strong>our</strong>"),
+          Pacific Inter Capital Investment Solutions, Inc., doing business as First Nationwide Mortgage Bankers
+          ("<strong>1stNMB</strong>," "<strong>we</strong>," "<strong>us</strong>," or "<strong>our</strong>"),
           respects your privacy. This Privacy Policy explains how we collect, use, share, and protect personal
           information when you visit our website at{" "}
           <a href="https://www.1stnmb.com" className={linkClass}>
             https://www.1stnmb.com
           </a>
           , submit an inquiry or application, respond to one of our advertisements or lead forms on Facebook or
-          Instagram, schedule an appointment with us, or otherwise communicate with us (together, our "
-          <strong>Services</strong>").
+          Instagram, schedule an appointment with us, or otherwise communicate with us (together, our{" "}
+          "<strong>Services</strong>").
         </p>
         <p>
           By using our Services, you acknowledge that you have read this Privacy Policy. If you have questions,
